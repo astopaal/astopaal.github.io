@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samet Topal, software engineer</title>
+  <meta name="description" content="Samet Topal, software engineer. The best work goes unnoticed. LeetPay, LeetRest and other projects.">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://astopaal.github.io/en/">
+  <link rel="alternate" hreflang="tr" href="https://astopaal.github.io/">
+  <link rel="alternate" hreflang="en" href="https://astopaal.github.io/en/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&amp;family=Vollkorn:wght@800&amp;display=swap">
+  <script src="../assets/forest.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+
+  <div class="wood" data-wood>
+    <header class="top">
+      <nav class="nav" aria-label="Main menu">
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+        <a class="lang" href="../" lang="tr" hreflang="tr">Türkçe</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="name">
+        <h1 id="name" data-name><span>Samet</span> <span>Topal</span></h1>
+        <div class="hero-text" data-clear data-path="right">
+          <p class="lede">Nobody notices my best work. The day they do, something has broken.</p>
+          <p class="role">Software engineer</p>
+          <p class="actions">
+            <a class="button" href="#projects">See the projects</a>
+            <a class="link" href="https://github.com/astopaal">My GitHub profile</a>
+            <button class="snow-toggle" type="button" data-snow data-stop="Stop the snow" data-start="Let it snow" hidden></button>
+          </p>
+        </div>
+      </section>
+
+      <section id="projects" class="trail" aria-labelledby="projects-title">
+        <h2 id="projects-title" class="trail-head" data-clear><span class="board">Projects</span></h2>
+
+        <article class="stop stop-main" data-clear data-path="right" data-lantern>
+          <h3>LeetPay</h3>
+          <p>A custodial payment system on the TRON network. The customer enters the amount in Turkish lira on the checkout page and pays in USDT or TRX. Every payment arrives at its own address.</p>
+          <p class="soft">Incoming money is written to a double-entry ledger and the site is told by webhook. Integrations and reports are managed from one panel.</p>
+          <dl class="facts">
+            <div><dt>Status</dt><dd>In development on testnet</dd></div>
+            <div><dt>Built with</dt><dd>TypeScript, Node.js, PostgreSQL</dd></div>
+          </dl>
+          <p><a class="link" href="leetpay/">System design, for the curious</a></p>
+        </article>
+
+        <article class="stop stop-right" data-clear data-path="left" data-lantern>
+          <h3>LeetRest</h3>
+          <p>Shift and task tracking for restaurants, bars and cafes. The manager sets the weekly plan, and staff sign in with a QR code to see their own work.</p>
+          <p class="soft">Tasks that need approval go back to the manager, and leave or shift change requests run through the same app. I develop the Android app; we write the API as a team.</p>
+          <dl class="facts">
+            <div><dt>Built with</dt><dd>Kotlin, Jetpack Compose, .NET, PostgreSQL</dd></div>
+          </dl>
+        </article>
+
+        <section class="signpost" aria-labelledby="other" data-clear data-path="right" data-lantern>
+          <h3 id="other">Other apps</h3>
+          <ul>
+            <li>
+              <h4 class="board">Lightace</h4>
+              <p>A digital signage platform that runs the screens of several businesses from one place: media, playlists, screen layouts and a broadcast calendar.</p>
+              <p class="soft">NestJS, Next.js, PostgreSQL, Flutter</p>
+            </li>
+            <li>
+              <h4 class="board">LeetSign</h4>
+              <p>A player that turns an Android TV into a digital sign. It plays images, videos and HTML pages in order and is controlled from a phone on the same network.</p>
+              <p class="soft">Kotlin, Media3</p>
+            </li>
+            <li>
+              <h4 class="board">BistroMenu</h4>
+              <p>A QR menu for restaurants. Each business has its own menu and admin panel.</p>
+              <p class="soft">React, TypeScript, Supabase</p>
+            </li>
+            <li>
+              <h4 class="board">Meksut Süt</h4>
+              <p>Customer and order tracking for a daily milk delivery business. Designed to be used on a phone.</p>
+              <p class="soft">React, TypeScript, Express, SQLite</p>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <section id="contact" class="home" aria-labelledby="contact-title">
+        <div class="home-text" data-clear>
+          <h2 id="contact-title">Contact</h2>
+          <p>For work, write to me on LinkedIn. My code is on GitHub.</p>
+          <ul class="contact">
+            <li><a class="link" href="https://www.linkedin.com/in/abdussamet-topal">linkedin.com/in/abdussamet-topal</a></li>
+            <li><a class="link" href="https://github.com/astopaal">github.com/astopaal</a></li>
+          </ul>
+        </div>
+        <div class="xmas" data-clear data-end="tree"></div>
+      </section>
+    </main>
+
+    <footer class="foot" data-clear>
+      <p>Samet Topal</p>
+    </footer>
+  </div>
+</body>
+</html>

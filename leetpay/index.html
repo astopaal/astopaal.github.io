@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeetPay system design, Samet Topal</title>
+  <meta name="description" content="LeetPay'de bir ödemenin tutar girilmesinden hazineye ulaşmasına kadar geçtiği altı adım ve arkasındaki tasarım kararları.">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://astopaal.github.io/leetpay/">
+  <link rel="alternate" hreflang="tr" href="https://astopaal.github.io/leetpay/">
+  <link rel="alternate" hreflang="en" href="https://astopaal.github.io/en/leetpay/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&amp;family=Vollkorn:wght@800&amp;display=swap">
+  <script src="../assets/forest.js" defer></script>
+</head>
+<body class="doc">
+  <a class="skip" href="#yol">İçeriğe geç</a>
+
+  <div class="wood" data-wood>
+    <header class="top">
+      <nav class="nav" aria-label="Ana menü">
+        <a href="../">Samet Topal</a>
+        <a href="#kararlar">Kararlar</a>
+        <a class="lang" href="../en/leetpay/" lang="en" hreflang="en">English</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="baslik">
+        <h1 id="baslik" data-name="small"><span>LeetPay</span> <span>system design</span></h1>
+        <div class="hero-text" data-clear data-path="right">
+          <p class="lede">Bir ödemenin, tutarın girilmesinden hazineye kadar yürüdüğü yol.</p>
+          <p class="role">Proje geliştirme aşamasında ve testnet üzerinde çalışıyor.</p>
+          <p class="actions">
+            <button class="snow-toggle" type="button" data-snow data-stop="Karı durdur" data-start="Karı yağdır" hidden></button>
+          </p>
+        </div>
+      </section>
+
+      <section id="yol" class="trail" aria-labelledby="yol-baslik">
+        <h2 id="yol-baslik" class="trail-head" data-clear><span class="board">Ödemenin yolu</span></h2>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>Site ödemeyi açar</h3>
+          <p>Site, kendi sipariş numarasıyla API'den ödeme ister ve müşterisini göndereceği sayfanın linkini alır.</p>
+          <p class="soft">Bağlantı kopup aynı istek tekrar gelirse yeni ödeme açılmaz, ilk ödeme geri döner.</p>
+        </article>
+
+        <article class="stop step stop-right" data-clear data-path="left" data-lantern>
+          <h3>Tutar sabitlenir</h3>
+          <p>Müşteri tutarı TL olarak girer. O anki kurla USDT veya TRX karşılığı hesaplanır ve 15 dakika değişmez.</p>
+          <p class="soft">Para, yalnızca bu ödeme için üretilmiş bir adrese gönderilir. Adres bir daha kullanılmaz, bu yüzden gelen paranın kime ait olduğu tahmin edilmez.</p>
+        </article>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>Observer zinciri okur</h3>
+          <p>TRON blokları iki ayrı kaynaktan okunur. Transfer, bloğu kesinleştiğinde ve iki kaynak aynı şeyi söylediğinde geçerli sayılır.</p>
+          <p class="soft">Eksik, fazla ya da geç gelen para otomatik onaylanmaz. Kaydı tutulur ve bir insanın incelemesini bekler.</p>
+        </article>
+
+        <article class="stop step stop-right" data-clear data-path="left" data-lantern>
+          <h3>Deftere yazılır</h3>
+          <p>Transfer, defter kaydı ve siteye gidecek bildirim tek bir veritabanı işleminde yazılır. Ya üçü birden vardır ya hiçbiri yoktur.</p>
+          <table class="ledger">
+            <caption>Örnek: 100 USDT'lik bir ödemenin kaydı</caption>
+            <thead><tr><th scope="col">Hesap</th><th scope="col">Borç</th><th scope="col">Alacak</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ödeme adresi</th><td>100</td><td></td></tr>
+              <tr><th scope="row">Müşteri bakiyesi</th><td></td><td>100</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>Siteye haber gider</h3>
+          <p>Bildirim, imzalı bir webhook olarak gönderilir. Site cevap vermezse aralıklar uzayarak 24 saat boyunca yeniden denenir.</p>
+          <p class="soft">Aynı bildirim iki kez ulaşabilir. Her birinin kendi numarası olduğu için site tekrarı ayırt eder.</p>
+        </article>
+      </section>
+
+      <section class="home step" aria-labelledby="hazine">
+        <div class="home-text" data-clear>
+          <h3 id="hazine">Para hazineye taşınır</h3>
+          <p>Ödeme adresinde biriken para tek bir hazine adresinde toplanır. Bu da deftere ayrı bir kayıt olarak girer, müşterinin bakiyesi değişmez.</p>
+        </div>
+        <div class="xmas cabin" data-clear data-end="cabin"></div>
+      </section>
+
+      <section class="plan" aria-labelledby="resim" data-clear>
+        <h2 id="resim">Parçalar</h2>
+        <figure>
+          <div class="map">
+            <p class="node n-site">Site</p>
+            <span class="arrow a1" aria-hidden="true"></span>
+            <p class="node n-api">API ve ödeme sayfası</p>
+            <span class="arrow a2" aria-hidden="true"></span>
+            <p class="node n-db">PostgreSQL <span>defter ve bildirim kuyruğu</span></p>
+            <span class="arrow a3 back" aria-hidden="true"></span>
+            <p class="node n-obs">Observer</p>
+            <span class="arrow a4 back" aria-hidden="true"></span>
+            <p class="node n-chain">TRON ağı</p>
+            <span class="arrow a5 back" aria-hidden="true"></span>
+            <p class="node n-hook">Webhook işçisi</p>
+            <span class="arrow a6 back" aria-hidden="true"></span>
+            <span class="arrow a7" aria-hidden="true"></span>
+            <p class="node n-sweep">Toplama işçisi</p>
+            <span class="arrow a8" aria-hidden="true"></span>
+          </div>
+          <figcaption>Parçalar PostgreSQL üzerinden haberleşir. Observer ya da işçilerden biri durup yeniden açılırsa işine kaldığı yerden devam eder.</figcaption>
+        </figure>
+      </section>
+
+      <section id="kararlar" class="plan" aria-labelledby="kararlar-baslik" data-clear>
+        <h2 id="kararlar-baslik">Kararlar</h2>
+        <dl class="choices">
+          <div>
+            <dt>Şüphede sistem durur</dt>
+            <dd>Defter düzenli olarak zincirdeki bakiyelerle karşılaştırılır. Arada fark çıkarsa para işlemleri kendiliğinden durur. Geç onaylanan bir ödeme düzeltilir, yanlış onaylanan para geri gelmeyebilir.</dd>
+          </div>
+          <div>
+            <dt>Bir transfer bir kez yazılır</dt>
+            <dd>Zincirdeki her transferin tek bir kimliği var ve veritabanı aynı kimliği ikinci kez kabul etmiyor. Observer aynı bloğu on kez okusa da bakiye bir kez artar.</dd>
+          </div>
+          <div>
+            <dt>Defterde silme yok</dt>
+            <dd>Kayıtlar değiştirilemez ve silinemez, veritabanı buna izin vermez. Hata, ters bir kayıtla düzeltilir ve ikisi de görünür kalır.</dd>
+          </div>
+          <div>
+            <dt>Para tam sayıdır</dt>
+            <dd>Tutarlar en küçük birimde, tam sayı olarak tutulur. Ondalık hesapların küçük yuvarlama hataları deftere hiç girmez.</dd>
+          </div>
+        </dl>
+        <p class="soft">Anahtar yönetimi, işlem imzalama ve limitler gibi güvenlik ayrıntıları bu sayfada bilerek anlatılmıyor.</p>
+        <p><a class="link" href="../#projeler">Projelere dön</a></p>
+      </section>
+    </main>
+
+    <footer class="foot" data-clear>
+      <p>Samet Topal</p>
+    </footer>
+  </div>
+</body>
+</html>

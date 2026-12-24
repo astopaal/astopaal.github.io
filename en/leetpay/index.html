@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeetPay system design, by Samet Topal</title>
+  <meta name="description" content="The six steps a LeetPay payment takes from the amount being entered to the treasury, and the design decisions behind them.">
+  <meta name="theme-color" content="#07080a">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://astopaal.github.io/en/leetpay/">
+  <link rel="alternate" hreflang="tr" href="https://astopaal.github.io/leetpay/">
+  <link rel="alternate" hreflang="en" href="https://astopaal.github.io/en/leetpay/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&amp;family=Vollkorn:wght@800&amp;display=swap">
+  <script src="../../assets/forest.js" defer></script>
+</head>
+<body class="doc">
+  <a class="skip" href="#path">Skip to content</a>
+
+  <div class="wood" data-wood>
+    <header class="top">
+      <nav class="nav" aria-label="Main menu">
+        <a href="../">Samet Topal</a>
+        <a href="#decisions">Decisions</a>
+        <a class="lang" href="../../leetpay/" lang="tr" hreflang="tr">Türkçe</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <h1 id="title" data-name="small"><span>LeetPay</span> <span>system design</span></h1>
+        <div class="hero-text" data-clear data-path="right">
+          <p class="lede">The path a payment walks, from the amount being entered to the treasury.</p>
+          <p class="role">The project is in development and runs on testnet.</p>
+          <p class="actions">
+            <button class="snow-toggle" type="button" data-snow data-stop="Stop the snow" data-start="Let it snow" hidden></button>
+          </p>
+        </div>
+      </section>
+
+      <section id="path" class="trail" aria-labelledby="path-title">
+        <h2 id="path-title" class="trail-head" data-clear><span class="board">The path of a payment</span></h2>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>The site opens a payment</h3>
+          <p>The site calls the API with its own order number and gets back the link of the checkout page for its customer.</p>
+          <p class="soft">If the connection drops and the same request arrives again, no new payment is opened. The first one is returned.</p>
+        </article>
+
+        <article class="stop step stop-right" data-clear data-path="left" data-lantern>
+          <h3>The amount is fixed</h3>
+          <p>The customer enters the amount in Turkish lira. It is converted to USDT or TRX at the current rate and does not change for 15 minutes.</p>
+          <p class="soft">The money goes to an address created for this payment only. The address is never used again, so nobody has to guess whose money arrived.</p>
+        </article>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>The observer reads the chain</h3>
+          <p>TRON blocks are read from two separate sources. A transfer counts once its block is final and both sources say the same thing.</p>
+          <p class="soft">Money that is short, over or late is not approved automatically. It is recorded and waits for a person to review it.</p>
+        </article>
+
+        <article class="stop step stop-right" data-clear data-path="left" data-lantern>
+          <h3>It is written to the ledger</h3>
+          <p>The transfer, the ledger entry and the notification for the site are written in a single database transaction. Either all three exist or none of them do.</p>
+          <table class="ledger">
+            <caption>Example: the entry for a 100 USDT payment</caption>
+            <thead><tr><th scope="col">Account</th><th scope="col">Debit</th><th scope="col">Credit</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Payment address</th><td>100</td><td></td></tr>
+              <tr><th scope="row">Customer balance</th><td></td><td>100</td></tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="stop step" data-clear data-path="right" data-lantern>
+          <h3>The site is told</h3>
+          <p>The notification goes out as a signed webhook. If the site does not answer, it is retried for 24 hours with growing gaps.</p>
+          <p class="soft">The same notification can arrive twice. Each one has its own number, so the site can recognise a repeat.</p>
+        </article>
+      </section>
+
+      <section class="home step" aria-labelledby="treasury">
+        <div class="home-text" data-clear>
+          <h3 id="treasury">The money moves to the treasury</h3>
+          <p>Money sitting at payment addresses is collected at one treasury address. That is a separate ledger entry, and the customer's balance does not change.</p>
+        </div>
+        <div class="xmas cabin" data-clear data-end="cabin"></div>
+      </section>
+
+      <section class="plan" aria-labelledby="parts" data-clear>
+        <h2 id="parts">The parts</h2>
+        <figure>
+          <div class="map">
+            <p class="node n-site">Site</p>
+            <span class="arrow a1" aria-hidden="true"></span>
+            <p class="node n-api">API and checkout page</p>
+            <span class="arrow a2" aria-hidden="true"></span>
+            <p class="node n-db">PostgreSQL <span>ledger and notification queue</span></p>
+            <span class="arrow a3 back" aria-hidden="true"></span>
+            <p class="node n-obs">Observer</p>
+            <span class="arrow a4 back" aria-hidden="true"></span>
+            <p class="node n-chain">TRON network</p>
+            <span class="arrow a5 back" aria-hidden="true"></span>
+            <p class="node n-hook">Webhook worker</p>
+            <span class="arrow a6 back" aria-hidden="true"></span>
+            <span class="arrow a7" aria-hidden="true"></span>
+            <p class="node n-sweep">Collection worker</p>
+            <span class="arrow a8" aria-hidden="true"></span>
+          </div>
+          <figcaption>The parts talk through PostgreSQL. If the observer or a worker stops and starts again, it continues where it left off.</figcaption>
+        </figure>
+      </section>
+
+      <section id="decisions" class="plan" aria-labelledby="decisions-title" data-clear>
+        <h2 id="decisions-title">Decisions</h2>
+        <dl class="choices">
+          <div>
+            <dt>When in doubt, the system stops</dt>
+            <dd>The ledger is regularly compared with the balances on the chain. If they differ, money operations stop on their own. A payment approved late can be fixed; money approved by mistake may never come back.</dd>
+          </div>
+          <div>
+            <dt>One transfer is written once</dt>
+            <dd>Every transfer on the chain has a single identity, and the database refuses the same identity a second time. The observer can read a block ten times and the balance still goes up once.</dd>
+          </div>
+          <div>
+            <dt>The ledger has no delete</dt>
+            <dd>Entries cannot be changed or removed; the database does not allow it. A mistake is corrected with a reverse entry, and both stay visible.</dd>
+          </div>
+          <div>
+            <dt>Money is a whole number</dt>
+            <dd>Amounts are kept as whole numbers in the smallest unit. The small rounding errors of decimal arithmetic never reach the ledger.</dd>
+          </div>
+        </dl>
+        <p class="soft">Security details such as key management, transaction signing and limits are left out of this page on purpose.</p>
+        <p><a class="link" href="../#projects">Back to the projects</a></p>
+      </section>
+    </main>
+
+    <footer class="foot" data-clear>
+      <p>Samet Topal</p>
+    </footer>
+  </div>
+</body>
+</html>
